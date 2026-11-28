@@ -9,13 +9,18 @@ export type ScoutingCompanyInput = {
   name: string;
   domain?: string;
   website?: string;
-  stage: string;
-  employeeCount: number;
-  location: string;
-  workMode: "remote" | "distributed";
+  stage?: string;
+  employeeCount?: number;
+  location?: string;
+  workMode?: "remote" | "distributed" | "hybrid" | "onsite" | "unknown";
   businessType: "product_company" | "hr_tech" | "recruiting_staffing" | "agency" | "outsourcing";
   industry?: string;
   description?: string;
+  evidence?: Array<{
+    source: string;
+    summary: string;
+    url: string;
+  }>;
   jobs: ScoutingJobInput[];
 };
 
@@ -25,8 +30,7 @@ export type RankedScoutingJob = ScoutingJobInput & {
   staleSeniorEngineering: boolean;
 };
 
-export type RankedScoutingCompany = Omit<ScoutingCompanyInput, "jobs" | "stage"> & {
-  stage: string;
+export type RankedScoutingCompany = Omit<ScoutingCompanyInput, "jobs"> & {
   geographyRank: number;
   geographyLabel: string;
   jobs: RankedScoutingJob[];
@@ -68,7 +72,8 @@ function normalizeStage(stage: string): string | undefined {
   return undefined;
 }
 
-function geography(location: string) {
+function geography(location?: string) {
+  if (!location) return undefined;
   const index = REGIONS.findIndex((region) => region.pattern.test(location));
   return index < 0 ? undefined : { rank: index, label: REGIONS[index].label };
 }
@@ -116,28 +121,19 @@ function isSeniorEngineeringTitle(title: string) {
   return /\b(founding|senior|staff|principal|lead|distinguished)\b/i.test(title);
 }
 
-function isExcludedBusiness(company: ScoutingCompanyInput) {
-  if (company.businessType !== "product_company") return true;
-  return /\b(hr tech|human resources technology|recruiting|recruitment|staffing|talent agency|outsourcing)\b/i.test(
+function isVaultioBuyer(company: ScoutingCompanyInput) {
+  if (company.businessType === "recruiting_staffing") return true;
+  if (company.businessType !== "agency") return false;
+  return /\b(recruitment|recruiting|staffing|talent as a service|talent agency|technical recruiter|executive search|placement agency|contract staffing|permanent placement|talent acquisition)\b/i.test(
     `${company.industry ?? ""} ${company.description ?? ""}`,
   );
 }
 
 export function rankScoutingCompanies(companies: ScoutingCompanyInput[]): RankedScoutingCompany[] {
   const ranked = companies.flatMap((company) => {
-    const stage = normalizeStage(company.stage);
+    const stage = company.stage ? normalizeStage(company.stage) ?? company.stage : undefined;
     const region = geography(company.location);
-    if (
-      !stage ||
-      !region ||
-      (company.workMode !== "remote" && company.workMode !== "distributed") ||
-      isExcludedBusiness(company) ||
-      !Number.isInteger(company.employeeCount) ||
-      company.employeeCount < 15 ||
-      company.employeeCount > 80
-    ) {
-      return [];
-    }
+    if (!isVaultioBuyer(company)) return [];
 
     const jobs = company.jobs.flatMap((job) => {
       const category = classifyRole(job.title);
@@ -173,9 +169,9 @@ export function rankScoutingCompanies(companies: ScoutingCompanyInput[]): Ranked
     return [
       {
         ...company,
-        stage,
-        geographyRank: region.rank,
-        geographyLabel: region.label,
+        ...(stage ? { stage } : {}),
+        geographyRank: region?.rank ?? 4,
+        geographyLabel: region?.label ?? "Location unverified",
         jobs,
         engineeringRoleCount,
         staleSeniorEngineeringRole: Boolean(staleSeniorRole),

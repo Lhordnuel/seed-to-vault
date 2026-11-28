@@ -1,7 +1,7 @@
 {
-  "name": "Startup Scout",
-  "short_name": "Startup Scout",
-  "description": "AI agent that finds early-stage startups hiring and drafts outreach pitches.",
+  "name": "Recruiter Scout",
+  "short_name": "Recruiter Scout",
+  "description": "Find recruitment firms and staffing agencies that can verify candidates with Vaultio.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

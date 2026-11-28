@@ -55,8 +55,8 @@ type ContactsResponse = {
 export const Route = createFileRoute("/contacts")({
   head: () => ({
     meta: [
-      { title: "Contact database - Startup Scout" },
-      { name: "description", content: "Review sourced startup contacts and their provenance." },
+      { title: "Contact database - Recruiter Scout" },
+      { name: "description", content: "Review sourced recruitment-team contacts and their provenance." },
     ],
   }),
   component: ContactsPage,
@@ -248,7 +248,7 @@ function ContactsPage() {
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
                   {query.trim()
                     ? "No saved contacts or Apollo results matched that company. Try another company name."
-                    : "Run a startup or contact search in chat. Sourced people and their provider history will appear here."}
+                    : "Run a recruitment-firm or contact search in chat. Sourced people and their provider history will appear here."}
                 </p>
                 {!query.trim() ? (
                   <Button asChild className="mt-4">
