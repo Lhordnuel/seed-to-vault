@@ -144,8 +144,8 @@ export function isUsableApolloEmail(email?: string | null): email is string {
 }
 
 /**
- * Search startups using Apollo's organization mixed search.
- * Requests adjacent size bands and filters the results to the ICP's 15-80 range.
+ * Search organizations using Apollo's mixed-search endpoint.
+ * Recruitment-firm fit is verified by the agent and ranking layer.
  */
 export async function apolloSearchOrganizations(opts: {
   keywords?: string;
@@ -157,22 +157,25 @@ export async function apolloSearchOrganizations(opts: {
   const body: Record<string, unknown> = {
     page: opts.page ?? 1,
     per_page: Math.min(opts.perPage ?? 25, 100),
-    organization_num_employees_ranges: ["11,20", "21,50", "51,100"],
-    // Apollo funding stage tags
-    organization_latest_funding_stage_cd: ["Seed", "Series A", "Series B"],
+    organization_num_employees_ranges: [
+      "1,10",
+      "11,20",
+      "21,50",
+      "51,100",
+      "101,200",
+      "201,500",
+      "501,1000",
+      "1001,5000",
+      "5001,10000",
+      "10001+",
+    ],
   };
   if (opts.keywords) body.q_organization_keyword_tags = [opts.keywords];
   if (opts.locations?.length) body.organization_locations = opts.locations;
   if (opts.industries?.length) body.organization_industry_tag_ids = opts.industries;
 
   const data = await post("/mixed_companies/search", body);
-  const orgs = (data.organizations ?? data.accounts ?? []) as ApolloOrg[];
-  return orgs.filter(
-    (org) =>
-      org.estimated_num_employees !== undefined &&
-      org.estimated_num_employees >= 15 &&
-      org.estimated_num_employees <= 80,
-  );
+  return (data.organizations ?? data.accounts ?? []) as ApolloOrg[];
 }
 
 /**

@@ -54,7 +54,7 @@ function initialWorkflowPhase(messages: UIMessage[]): WorkflowPhase {
       else if (text.startsWith("I selected these named contacts")) phase = "draft";
       else if (/\b(send it|approve|yes send|ship it|go ahead)\b/i.test(text)) phase = "draft";
       else if (isEmailCompositionRequest(text)) phase = "draft";
-      else if (/\b(scout|search|find)\b.*\b(companies|startups)\b/i.test(text)) phase = "discover";
+      else if (/\b(scout|search|find)\b.*\b(companies|firms|agencies|recruiters)\b/i.test(text)) phase = "discover";
     } else if (message.role === "assistant") {
       for (const part of message.parts) {
         if (part.type === "tool-present_ranked_companies") phase = "contacts";
@@ -136,7 +136,7 @@ export function ChatWindow({
   const handleSubmit = (message: { text?: string }) => {
     const value = message.text?.trim() || textareaRef.current?.value?.trim();
     if (!value) return;
-    if (/\b(scout|search|find)\b.*\b(companies|startups)\b/i.test(value)) {
+    if (/\b(scout|search|find)\b.*\b(companies|firms|agencies|recruiters)\b/i.test(value)) {
       workflowPhaseRef.current = "discover";
     } else if (
       workflowPhaseRef.current === "draft" &&
@@ -246,7 +246,7 @@ export function ChatWindow({
             {status === "submitted" ? (
               <Message from="assistant">
                 <MessageContent>
-                  <Shimmer>Scouting startups…</Shimmer>
+                  <Shimmer>Scouting recruitment firms…</Shimmer>
                 </MessageContent>
               </Message>
             ) : null}
@@ -312,19 +312,19 @@ export function ChatWindow({
 
 function EmptyState({ onPick }: { onPick: (text: string) => void }) {
   const suggestions = [
-    "Scout US-based Seed to Series B startups with 15-80 employees and remote engineering roles",
-    "Find European AI/ML and data startups with live openings",
-    "Scout Africa and Latin America for qualifying product and marketing roles",
+    "Find US technical staffing agencies with live software engineering roles",
+    "Find recruitment firms placing AI/ML or data candidates",
+    "Scout product and marketing recruitment firms with active hiring needs",
   ];
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 py-12 text-center">
       <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-indigo-500 to-sky-400 shadow-xl shadow-violet-500/20">
-        <img src={logo} alt="Startup Scout" width={52} height={52} className="rounded-xl" />
+        <img src={logo} alt="Recruiter Scout" width={52} height={52} className="rounded-xl" />
       </div>
       <div className="space-y-2">
-        <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Startup Scout</h2>
+        <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Recruiter Scout</h2>
         <p className="mx-auto max-w-xl text-sm leading-6 text-slate-600">
-          Find and rank companies against your ICP first. Choose companies to reveal contact
+          Find and rank recruitment firms against the Vaultio ICP first. Choose companies to reveal contact
           options, then select who you want to draft outreach for.
         </p>
       </div>
@@ -523,12 +523,17 @@ function ToolPart({
 type RankedCompanyCard = {
   name: string;
   domain?: string;
-  stage: string;
-  employeeCount: number;
-  location: string;
-  workMode: "remote" | "distributed";
+  stage?: string;
+  employeeCount?: number;
+  location?: string;
+  workMode?: "remote" | "distributed" | "hybrid" | "onsite" | "unknown";
   geographyLabel: string;
   description?: string;
+  evidence?: Array<{
+    source: string;
+    summary: string;
+    url: string;
+  }>;
   jobs: Array<{
     title: string;
     url: string;
@@ -573,18 +578,24 @@ function CompanySelectionCards({
     <section className="rounded-lg border bg-card p-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="font-semibold">Ranked companies</h3>
+          <h3 className="font-semibold">Ranked prospects</h3>
           <p className="text-xs text-muted-foreground">
             {companies.length} companies matched. Select companies to see contact options.
           </p>
         </div>
         <span className="text-xs text-muted-foreground">
-          Ranking uses live-role signals, then geography.
+          Ranking prioritizes verified role demand and corroborating research.
         </span>
       </div>
       <div className="space-y-3">
         {companies.map((company, index) => {
           const key = company.domain ?? company.name;
+          const details = [
+            company.stage,
+            company.employeeCount !== undefined ? `${company.employeeCount} people` : undefined,
+            company.workMode && company.workMode !== "unknown" ? company.workMode : undefined,
+            company.location,
+          ].filter(Boolean);
           return (
             <label
               key={key}
@@ -605,13 +616,33 @@ function CompanySelectionCards({
                     Signal {company.signalRank}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {company.stage} · {company.employeeCount} people · {company.workMode} ·{" "}
-                  {company.geographyLabel} ({company.location})
-                </p>
+                {details.length ? (
+                  <p className="mt-1 text-xs text-muted-foreground">{details.join(" · ")}</p>
+                ) : null}
                 <p className="mt-1 text-sm">{company.rankingReason}</p>
                 {company.description ? (
                   <p className="mt-1 text-sm text-muted-foreground">{company.description}</p>
+                ) : null}
+                {company.evidence?.length ? (
+                  <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                    {company.evidence.map((item) => (
+                      <li
+                        key={`${company.name}-${item.url}`}
+                        className="flex flex-wrap items-center gap-x-2"
+                      >
+                        <span className="font-medium">{item.source}:</span>
+                        <span>{item.summary}</span>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline underline-offset-2"
+                        >
+                          Source
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
                 <ul className="mt-2 space-y-1 text-sm">
                   {company.jobs.map((job) => (

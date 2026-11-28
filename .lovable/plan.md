@@ -1,21 +1,21 @@
 
 ## What we're building
 
-An AI-powered chat agent that helps you find startups (seed–Series A, 1–50 employees) that are actively hiring on Wellfound, F6S, YC Jobs, and LinkedIn, then drafts a personalized Vaultio pitch for each one.
+An AI-powered chat agent that helps you find recruitment firms and staffing agencies with active software-engineering, AI/ML, product, or marketing placement needs, then drafts a personalized Vaultio pitch for each one.
 
 Since you skipped the clarifying questions, I'm making these defaults — flag any you want changed:
 
-- **Vaultio pitch**: agent will use a placeholder description ("Vaultio — secure secrets/vault management for fast-moving startups"). You'll be able to edit the pitch template in the UI.
+- **Vaultio pitch**: Vaultio verifies candidate skills before interviews and client submissions. It fits around existing ATS and recruiting workflows and can start with one live role.
 - **Conversation shape**: threaded (sidebar of past searches), each thread has its own URL.
 - **Storage**: Lovable Cloud database (so leads persist across devices and you can revisit them).
 - **Data source**: Firecrawl (web search + scraping). Official APIs don't exist for Wellfound/F6S/LinkedIn job listings, so the agent will search and scrape public listing pages. LinkedIn aggressively blocks scrapers — coverage there will be best-effort via Google search results rather than direct scraping.
 
 ## How it works
 
-1. You ask the agent something like *"Find AI startups in NYC hiring backend engineers"*.
-2. Agent uses tools to search Wellfound, F6S, YC Jobs (Work at a Startup), and LinkedIn via Firecrawl.
-3. For each hit, it scrapes the company page to extract: name, stage, size, funding, hiring roles, website.
-4. Filters to seed–Series A and 1–50 employees.
+1. You ask the agent something like *"Find technical staffing agencies with active AI or backend engineering roles"*.
+2. Agent uses Apollo and Firecrawl to search the open web, Trustpilot, Clutch, LinkedIn, Indeed, Glassdoor, and staffing-industry directories/news.
+3. For each hit, it cross-checks the firm's own site, recruiting workflow, live placement needs, firm type, and decision-makers. Review sentiment is contextual rather than a qualification rule.
+4. Filters to recruitment firms, staffing agencies, or talent-as-a-service teams with relevant live technical, product, or marketing needs.
 5. Saves leads to a database table, displays them as cards in chat.
 6. For any lead, you can click "Draft pitch" and the agent generates a personalized Vaultio outreach message.
 
@@ -30,7 +30,7 @@ Since you skipped the clarifying questions, I'm making these defaults — flag a
 
 ## Agent tools
 
-- `search_startups(query, source)` — Firecrawl search across wellfound.com, f6s.com, workatastartup.com, linkedin.com/jobs.
+- `search_startups(query, source)` — Firecrawl search across web, review, professional-network, job, and staffing-industry sources.
 - `scrape_company(url)` — Firecrawl scrape + AI structured extraction (name, stage, size, funding, roles).
 - `save_lead(...)` — insert into `leads` table.
 - `list_leads(filters)` — query saved leads.

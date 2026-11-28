@@ -7,11 +7,11 @@ import { getThread, type Thread } from "@/lib/threads";
 export const Route = createFileRoute("/$threadId")({
   head: () => ({
     meta: [
-      { title: "Startup Scout — Find startups to pitch" },
+      { title: "Recruiter Scout — Find recruitment teams to pitch" },
       {
         name: "description",
         content:
-          "AI agent that finds early-stage startups hiring on Wellfound, F6S, YC, and LinkedIn — then drafts personalized Vaultio outreach.",
+          "AI agent that finds recruitment firms and staffing agencies with active technical, product, or marketing placement needs — then drafts personalized Vaultio outreach.",
       },
     ],
   }),

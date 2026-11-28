@@ -1,15 +1,15 @@
-# Startup Scout
+# Recruiter Scout
 
-Startup Scout is an AI-powered research and outreach workspace for Vaultio.tech. It helps identify early-stage companies that are hiring, research relevant roles and decision-makers, qualify potential customers, and draft personalized outreach.
+Recruiter Scout is an AI-powered research and outreach workspace for Vaultio.tech. It identifies recruitment firms and staffing agencies with active technical, product, or marketing placement needs, then drafts role-specific Vaultio outreach.
 
 **Live app:** [scout.vaultio.site](https://scout.vaultio.site)
 
 ## What it does
 
-- Finds companies and hiring signals using Apollo and public web search, including Wellfound, F6S, YC's Work at a Startup, and LinkedIn job pages.
+- Finds recruitment firms and staffing agencies using Apollo, broad web search, Trustpilot, Clutch, LinkedIn, Indeed, Glassdoor, and staffing-industry directories/news.
 - Researches companies, roles, and hiring contacts, with optional contact and email enrichment providers.
 - Saves scouted companies, sourced contacts, and source-provider history in your Supabase project; review records in the Contact database.
-- Applies Vaultio's ideal-customer criteria, ranks companies by verified hiring signals, and lets you select companies and contacts before drafting.
+- Applies Vaultio's recruiter-customer criteria, ranks firms by verified placement and technical-screening needs, and shows linked evidence from company sites and public sources. Review ratings and comments are context, not proof of fit.
 - Drafts role-specific pitches for review; outreach is sent only after a separate, explicit approval.
 - Keeps chat threads in the browser's local storage. Threads are local to the browser and are not synced between devices. Contact records and delivery events are stored in Supabase.
 
@@ -17,9 +17,9 @@ Search results depend on the connected data providers and publicly available inf
 
 ## Scouting workflow and ICP
 
-The ICP is Seed through Series B companies with 15-80 employees, remote or distributed hiring, and at least one live opening in software/engineering, AI/ML, data, product, or marketing. The app excludes HR tech, recruiting and staffing firms, agencies, outsourcing shops, and companies whose only relevant openings are design, analyst, or sales roles. Junior, entry-level, graduate, and internship roles do not qualify.
+The ideal customer is a recruitment firm, staffing agency, or talent-as-a-service team that verifies candidates before interviews or client submissions. Vaultio prioritizes software-engineering and AI/ML screening needs, followed by product and marketing. A qualifying firm has an active recruiting workflow and at least one relevant live role or comparable placement need.
 
-Geography is prioritized in this order: United States, Europe, Africa, then Latin America. Results rank by hiring evidence rather than company prominence: three or more eligible engineering openings rank first, followed by a founding or senior engineering role posted more than 14 days ago, then other eligible roles. The UI presents ranked company cards first; select companies to reveal named contact options, then select contacts to request individualized drafts. Nothing is sent until you explicitly approve sending in a separate message.
+Results rank by evidence of a screening need rather than company size or prominence: repeated or multiple software-engineering/AI roles rank first, followed by senior technical roles, then other product or marketing needs. Junior, entry-level, graduate, internship, design-only, sales-only, and analyst-only roles do not qualify. The UI presents ranked company cards first; select companies to reveal named contact options, then select contacts to request individualized drafts. Nothing is sent until you explicitly approve sending in a separate message.
 
 ## Development
 
@@ -47,7 +47,7 @@ For Cloudflare Workers Builds, use `npm run build` as the build command and `npx
 Set server-side credentials in your local environment or deployment environment. Never commit API keys or passwords.
 Copy `.env.example` to `.env` and fill in the values from the Supabase project you own. The server role key must remain server-side; never add it to a `VITE_` variable or browser code.
 Chat and email-sourcing use Meta Model API (`muse-spark-1.3`). Set `MODEL_API_KEY` as an encrypted Cloudflare Worker secret with `npx wrangler secret put MODEL_API_KEY`; do not add it under `vars` in `wrangler.jsonc`.
-Email sending and status checks call the Resend API directly. Store `RESEND_API_KEY` as an encrypted Cloudflare Worker secret with `npx wrangler secret put RESEND_API_KEY`; do not add it under `vars` in `wrangler.jsonc`.
+Email sending is enabled through Resend after the user reviews a draft and explicitly approves sending in a separate message. Store `RESEND_API_KEY` as an encrypted Cloudflare Worker secret with `npx wrangler secret put RESEND_API_KEY`; do not add it under `vars` in `wrangler.jsonc`. Delivery status checks also use Resend.
 Email verification is optional. Configure `REOON_API_KEY`, `ZEROBOUNCE_API_KEY`, or reuse `HUNTER_API_KEY` as encrypted Worker secrets with `npx wrangler secret put REOON_API_KEY` and `npx wrangler secret put ZEROBOUNCE_API_KEY`; do not add provider keys under `vars`.
 
 | Variable                                                | Purpose                                                                                            |

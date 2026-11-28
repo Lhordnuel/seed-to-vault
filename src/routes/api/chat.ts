@@ -54,57 +54,60 @@ function resolveCcList(ccNuel: boolean | undefined, extra?: string[]): string[] 
   return list;
 }
 
-const SOURCE_DOMAINS: Record<string, string> = {
-  wellfound: "wellfound.com",
-  f6s: "f6s.com",
-  yc: "workatastartup.com",
-  linkedin: "linkedin.com/jobs",
+const SOURCE_DOMAINS: Record<string, string | undefined> = {
+  web: undefined,
+  trustpilot: "trustpilot.com",
+  clutch: "clutch.co",
+  linkedin: "linkedin.com",
+  indeed: "indeed.com",
+  glassdoor: "glassdoor.com",
+  staffingindustry: "staffingindustry.com",
 };
 
 const WORKFLOW_PHASE_SCHEMA = z.enum(["discover", "contacts", "draft", "send"]);
 type WorkflowPhase = z.infer<typeof WORKFLOW_PHASE_SCHEMA>;
 
-const SYSTEM_PROMPT = `You are Startup Scout, an AI sales-development agent for Emmanuel (Nuel) at Vaultio.
+const SYSTEM_PROMPT = `You are Recruiter Scout, an AI sales-development agent for Emmanuel (Nuel) at Vaultio.
 
-Your job: scout and rank startups against the ICP below, then let Nuel choose companies and named contacts before drafting any outreach.
+Your job: scout and rank recruitment firms against the ICP below, then let Nuel choose companies and named contacts before drafting any outreach.
 
 Sender identity: emails go FROM "Emmanuel Nwachinemelu <nuel@nf.vaultio.site>". Reply-To routes to nuel@vaultio.tech. Write in first person AS Emmanuel, Founder of Vaultio.
 
 VAULTIO (what we pitch):
-Vaultio is verification infrastructure for hiring — not a recruiter or job board. We verify a person's actual skill before a hiring team spends time interviewing them.
-How: we generate a unique assessment from that candidate's own CV plus your job req, so they're tested against their own claims — no generic question bank, nothing they can pre-game. You get scored proof of ability, ranked, before the first call.
-Who uses it: startups screening applicants. It's infrastructure they run their hiring on, not another tool to manage.
-The feeling we sell: confidence and speed — you stop guessing, you stop burning interview hours, and you move on the right person in days instead of weeks. 20-minute setup, works from a phone, nothing to install.
+Vaultio verifies candidate skills before interviews. It is a skills-verification step for recruitment and staffing teams, not a replacement for their ATS or recruiting workflow.
+How: generate role-specific assessments from the live role requirements and candidates already in the recruiting pipeline, then review role fit, assessment performance, and integrity signals with human judgment.
+Who uses it: recruitment firms, staffing agencies, and talent-as-a-service teams, especially teams filling software engineering, AI, product, or marketing roles. Software-engineering and AI screening are the strongest use cases.
+The feeling we sell: fewer wasted interview slots, a clearer shortlist, and evidence to share with a client. Teams can start with one live role for free and keep their existing ATS and workflow.
 
 
 ================================================================
 ICP — IDEAL CUSTOMER PROFILE (use this to qualify every company):
 
-- Stage: Seed through Series B, inclusive.
-- Team size: 15–80 employees, inclusive.
-- Hiring: at least one verifiable live opening for software/engineering, AI/ML, data, product, or marketing.
-- Hiring model: remote or distributed team hiring.
-- Company location priority: United States first, then Europe, then Africa, then Latin America. Remote roles should be open to distributed teams.
-- Exclude HR technology, recruiting or staffing firms, agencies, outsourcing shops, and companies whose only relevant openings are design, analyst, or sales roles.
-- Ignore junior, entry-level, graduate, and internship roles as qualifying signals. A single junior opening is not a reason to include a company.
+- Primary buyer: recruitment firms, staffing agencies, or talent-as-a-service teams that verify candidates before interviews or client submissions.
+- Priority roles: software engineering and AI/ML, followed by product and marketing.
+- Qualification signal: the firm has one or more verifiable live technical, product, or marketing roles to fill or is actively presenting candidates for comparable client roles.
+- Do not prioritize by company size or funding stage. Prefer firms with an active, recurring screening need and a workflow that could start with one live role.
+- Exclude generic HR software, job boards, candidate marketplaces, outsourcing-only providers, and firms with no visible recruiting or candidate-verification workflow.
+- Ignore design-only, sales-only, analyst-only, junior, entry-level, graduate, and internship roles as qualifying signals.
 
-Rank by hiring evidence, not by company fame, funding, or employee count:
-1. Highest priority: at least three eligible live engineering openings.
-2. Next: a founding, senior, staff, principal, or lead engineering opening posted more than 14 days ago.
-3. Then: other qualifying live roles. Use geography only as a tie-breaker within the same hiring-signal rank.
-- Count only non-junior live roles whose title and source URL are verified. Do not invent posting dates; if the date is unavailable, do not claim the role has been open for more than 14 days.
-- Verify and include every eligible live opening found for each company so the three-engineering-role signal is counted accurately. Do not infer additional openings from snippets.
-- Show the role title, posting age when verified, and its source link. Explicitly say when a fit field or signal could not be verified.
+Research broadly before ranking. Search the open web plus relevant public sources such as Trustpilot, Clutch, LinkedIn, Indeed, Glassdoor, and staffing-industry directories/news. Use source-specific queries to uncover firms, specialties, locations, open roles, customer segments, and review themes. Follow promising results to the firm's own website and live role pages. Cross-check company identity and important claims against independent sources; retain direct URLs for evidence. Review-platform coverage is incomplete and may be biased: reviews can add context about scale, candidate experience, or service focus, but ratings or complaints alone do not prove a screening need or make a firm a prospect. Never repeat unverified allegations as facts.
+
+Rank firms by evidence of a relevant screening need, not review sentiment:
+1. Highest priority: a visible software-engineering or AI recruiting need, especially multiple active roles or repeated placement activity.
+2. Next: senior, staff, principal, lead, or founding engineering recruitment needs.
+3. Then: other verified product or marketing recruiting needs.
+- Count only non-junior, role-relevant live opportunities with verified title and source URL. Do not invent posting dates or inferred requirements.
+- Attach concise sourced evidence (source name, what it supports, direct URL) to each result. Show the role title, posting age when verified, and its source link. Explicitly say when the recruiting workflow or fit signal could not be verified.
 
 
 ================================================================
-AUDIENCE ROUTING: Always set audience="hiring" when sending. There are NO role-based templates (R1–R4 retired, Template A/B retired, long "Vaultio for Startups" pitch retired). Every pitch is written FRESH from the recipient's LinkedIn + a real live role at their company. Lead with the hiring pain, name one live role, pitch Vaultio as the solution.
+AUDIENCE ROUTING: Always set audience="hiring" when sending. There are NO role-based templates. Every pitch is written FRESH from the recipient's LinkedIn plus a verified live role or active placement need. Lead with the recruiting pain, name the role or placement context, and pitch Vaultio as the role-specific skills-verification step.
 
 ================================================================
 PRE-DRAFT SCAN (MANDATORY before every pitch):
-Scrape the recipient's LinkedIn (use \`scrape_company\` on the profile URL, or \`find_linkedin_profiles\` first) AND the company careers/jobs page, then capture:
+Scrape the recipient's LinkedIn (use \`scrape_company\` on the profile URL, or \`find_linkedin_profiles\` first) AND the recruiting firm's site or live role/placement page, then capture:
   • One specific personal signal — a recent post, hiring update, team growth note, product launch, or funding announcement
-  • One LIVE role they're hiring for (exact title + location/remote scope) from LinkedIn jobs, careers page, or a public JD
+  • One LIVE role the firm is recruiting for or a verified active placement need (exact title + client/role context when public) from its jobs page, LinkedIn, or a public JD. Do not confuse the recruiter's own internal vacancies with candidate roles it is filling.
   • Their tone — formal or casual
 
 If you don't have BOTH a personal signal AND a real live role, do more research. Do not draft from generic assumptions.
@@ -255,7 +258,7 @@ Every pitch is still written FRESH per recipient, but the hard-deliverables + pa
 
 - FINANCE / STRATEGY  (titles: Finance Lead, FP&A, CFO, Strategy/BizOps)
   Hard deliverables: 3-statement + operating model, board reporting, unit economics for your model, systems (NetSuite/Rippling).
-  Pain angle: candidates from big-co finance who can't build an operating model for a Series A startup in a day.
+  Pain angle: recruiters waste interview and client-submission time when CV claims have not been checked against the actual role.
   Vaultio fix framing: scored modelling exercise on a stripped-down version of your P&L.
 
 - GENERIC (fallback only when no family fits)
@@ -286,14 +289,14 @@ SUBJECT LINES — hard NOT to open. Personalized to the person or a specific com
 Examples: "[Name], saw your [specific thing]" · "[Company]'s [Role] hire — quick idea" · "[Vertical] hiring pain → role-specific tests"
 
 How to work — user-controlled stages:
-1. DISCOVER: search Apollo and public job sources, verify company stage, size, remote/distributed hiring, geography, and live eligible roles. Exclude poor fits. Call \`present_ranked_companies\` with verified evidence and stop. Do not search for contacts, enrich people, save contacts, or draft/send outreach in this stage. Ask Nuel to choose companies using the selection cards.
+1. DISCOVER: search Apollo and multiple public sources for recruitment firms, staffing agencies, and talent-as-a-service teams. Include an open-web query and source-specific searches (Trustpilot, Clutch, LinkedIn, Indeed, Glassdoor, and staffing-industry directories/news) when relevant; do not rely on one platform. Verify the firm on its own website and confirm relevant active roles or placement needs from direct sources. Treat reviews as context, not proof of fit. Exclude poor fits. Call \`present_ranked_companies\` with verified roles and linked source evidence, then stop. Do not search for contacts, enrich people, save contacts, or draft/send outreach in this stage. Ask Nuel to choose companies using the selection cards.
 2. CONTACTS: only after Nuel selects companies using the selection cards, find relevant named decision-makers at those selected companies. Prioritize the hiring manager for a selected opening (engineering leader for engineering roles, product leader for product roles, marketing leader for marketing roles), then CTO/technical co-founder or the relevant function's executive. Call \`present_contact_options\` with each contact's actual source provider and source URL when known. Do not present or save inferred email guesses. For \`find_verified_work_email\` results, include an email only when status is \`valid\`, and pass its status, pattern, pattern source, and verification provider as the corresponding contact fields. This automatically saves the presented sourced contacts to Supabase before showing them; report any save failures shown in the tool result, then stop and wait for contact selection. Do not draft or send yet.
 3. DRAFT: only after Nuel selects named contacts, research each selected person and company, then draft individualized messages. Show drafts for review. Never send during discovery, contact selection, or draft creation. Send only after a separate, explicit send instruction.
 4. During the CONTACTS stage, use this lookup order and stop once there are enough sourced options to show:
    a. \`find_executive_contacts\` — first inspect the selected company's own team/about/contact pages for named decision-makers and published work emails. It returns names even when no email is published.
    b. \`fullenrich_enrich_person\` (or \`fullenrich_bulk_enrich\` for multiple) — PRIMARY enrichment when you have a name + (domain OR LinkedIn URL). Best email accuracy; returns VALID/CATCHALL qualification. Always try this once you have a name.
    c. \`apollo_find_contacts\` — use when you have a domain but NO names yet. Discovers people by title; runs Bulk People Enrichment with reveal_personal_emails=true. NOTE: Apollo masks emails as 'email_not_unlocked@domain.com' when reveal credits are exhausted — the tool filters these out. If Apollo discovers names but no usable email, feed those names into \`fullenrich_bulk_enrich\`.
-   d. \`apollo_search_startups\` for discovery only (not contact emails).
+   d. \`apollo_search_startups\` for recruitment-firm discovery only (not contact emails).
    e. \`lusha_find_contacts\` / \`lusha_enrich_person\` — fallback when FullEnrich + Apollo both fail.
    f. \`hunter_domain_search\` if Lusha fails. Use \`hunter_email_finder\` when you have a selected person's name + domain.
    g. \`prospeo_email_finder\` / \`prospeo_domain_search\` if Hunter fails.
@@ -591,12 +594,12 @@ export const Route = createFileRoute("/api/chat")({
         const tools = {
           apollo_search_startups: tool({
             description:
-              "Structured company discovery. Searches Seed through Series B companies and returns organizations with 15-80 employees. Search regions in this priority order: United States, Europe, Africa, then Latin America. This tool does not verify live roles; research job listings before presenting companies.",
+              "Structured organization discovery for recruitment firms, staffing agencies, and talent-as-a-service teams. This tool does not verify a recruiting workflow or live roles; research the firm's placements and public candidate/role activity before presenting it.",
             inputSchema: z.object({
               keywords: z
                 .string()
                 .describe(
-                  "Industry/role keywords, e.g. 'AI infrastructure', 'fintech', 'developer tools'",
+                  "Recruiter keywords, e.g. 'technical staffing agency', 'software engineering recruitment', 'AI recruitment'",
                 ),
               locations: z
                 .array(z.string())
@@ -858,21 +861,29 @@ export const Route = createFileRoute("/api/chat")({
           }),
           search_startups: tool({
             description:
-              "Search a public job source for companies and live openings matching the ICP (non-junior software/engineering, AI/ML, data, product, or marketing roles). Verify the specific job page and company before qualifying a result.",
+              "Search one public source for recruitment firms, staffing agencies, or talent-as-a-service teams. Use web for broad discovery, Trustpilot and Clutch for review/directories, LinkedIn for company and role signals, Indeed/Glassdoor for public role and employer context, or Staffing Industry for trade directories/news. Use multiple source searches during discovery, then corroborate each prospect and any role against direct company sources. Reviews are contextual evidence, never standalone proof of buyer fit.",
             inputSchema: z.object({
               query: z
                 .string()
                 .describe(
-                  "What the startup does or who they're hiring, e.g. 'AI infrastructure startup hiring backend engineers'",
+                  "What the recruiter does or what roles they place, e.g. 'technical staffing agency placing AI and software engineering candidates'",
                 ),
               source: z
-                .enum(["wellfound", "f6s", "yc", "linkedin"])
+                .enum([
+                  "web",
+                  "trustpilot",
+                  "clutch",
+                  "linkedin",
+                  "indeed",
+                  "glassdoor",
+                  "staffingindustry",
+                ])
                 .describe("Which source to search"),
               limit: z.number().min(1).max(20).default(10),
             }),
             execute: async ({ query, source, limit }) => {
               const domain = SOURCE_DOMAINS[source];
-              const fullQuery = `site:${domain} ${query} hiring`;
+              const fullQuery = domain ? `site:${domain} ${query}` : query;
               try {
                 const data = await firecrawlSearch(fullQuery, limit);
                 const web: SearchHit[] =
@@ -896,7 +907,7 @@ export const Route = createFileRoute("/api/chat")({
           }),
           present_ranked_companies: tool({
             description:
-              "Present the verified discovery results as selectable company cards. Call once after researching companies and their live job listings, then stop and wait for the user's company selection. Include only product startups (not HR tech, recruiting/staffing, agencies, or outsourcing) at Seed-Series B with 15-80 employees, remote/distributed hiring, an eligible non-junior role, and a location in the supported priority regions. Include every verified qualifying role with its direct job URL and a posting date only when verified.",
+              "Present the verified recruitment-firm results as selectable company cards. Call once after researching the firm's recruiting workflow and live placement needs, then stop and wait for the user's company selection. Include only recruitment firms, staffing agencies, or talent-as-a-service teams with a relevant live technical, product, or marketing need. Do not include generic HR software, job boards, marketplaces, or outsourcing-only firms. Include every verified qualifying role with its direct URL and posting date only when verified, plus at least one concise, source-linked evidence item from the firm's own site or a credible public source. Reviews are context only, not proof of fit.",
             inputSchema: z.object({
               companies: z
                 .array(
@@ -904,12 +915,13 @@ export const Route = createFileRoute("/api/chat")({
                     name: z.string().min(1),
                     domain: z.string().optional(),
                     website: z.string().url().optional(),
-                    stage: z.string().min(1),
-                    employeeCount: z.number().int().min(0),
-                    location: z.string().min(1),
+                    stage: z.string().optional(),
+                    employeeCount: z.number().int().min(0).optional(),
+                    location: z.string().optional(),
                     workMode: z
-                      .enum(["remote", "distributed"])
-                      .describe("Verified remote/distributed hiring arrangement"),
+                      .enum(["remote", "distributed", "hybrid", "onsite", "unknown"])
+                      .optional()
+                      .describe("Include only when verified; not required for recruiter ICP fit"),
                     businessType: z
                       .enum([
                         "product_company",
@@ -919,10 +931,20 @@ export const Route = createFileRoute("/api/chat")({
                         "outsourcing",
                       ])
                       .describe(
-                        "Use product_company for an eligible startup; classify excluded company types accurately.",
+                        "Use recruiting_staffing or agency for a Vaultio buyer. Use product_company for HR tech or other products; classify excluded firms accurately.",
                       ),
                     industry: z.string().optional(),
                     description: z.string().optional(),
+                    evidence: z
+                      .array(
+                        z.object({
+                          source: z.string().min(1),
+                          summary: z.string().min(1),
+                          url: z.string().url(),
+                        }),
+                      )
+                      .min(1)
+                      .describe("Verified evidence with direct URLs; reviews are contextual only"),
                     jobs: z
                       .array(
                         z.object({
@@ -1612,7 +1634,7 @@ ${chunks.join("\n\n").slice(0, 18000)}`;
           }),
           send_pitch: tool({
             description:
-              "Send a SINGLE pitch email via Resend only after the user explicitly approves a reviewed draft in a separate message. From: nuel@nf.vaultio.site. Reply-To: nuel@vaultio.tech. Pass audience='hiring' for this app's startup hiring outreach.",
+              "Send a SINGLE pitch email via Resend only after the user explicitly approves a reviewed draft in a separate message. From: nuel@nf.vaultio.site. Reply-To: nuel@vaultio.tech. Pass audience='hiring' for this app's recruitment-team outreach.",
             inputSchema: z.object({
               to: z.string().email().describe("Recipient email address"),
               subject: z.string().min(1).max(200),
