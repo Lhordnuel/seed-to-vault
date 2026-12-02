@@ -1,6 +1,7 @@
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { runMorningSourcing } from "./lib/autonomous-sourcing.server";
 
 function brandedErrorResponse(): Response {
   return new Response(renderErrorPage(), {
@@ -50,7 +51,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   return brandedErrorResponse();
 }
 
-export default createServerEntry({
+const serverEntry = createServerEntry({
   async fetch(request, opts) {
     try {
       const response = await handler.fetch(request, opts);
@@ -61,3 +62,18 @@ export default createServerEntry({
     }
   },
 });
+
+export default {
+  ...serverEntry,
+  scheduled(
+    controller: { scheduledTime: number },
+    _env: unknown,
+    context: { waitUntil(promise: Promise<unknown>): void },
+  ) {
+    context.waitUntil(
+      runMorningSourcing(controller.scheduledTime).then((result) => {
+        console.info("[autonomous-sourcing] scheduled run finished", result);
+      }),
+    );
+  },
+};

@@ -53,6 +53,105 @@ export type Database = {
         }
         Relationships: []
       }
+      autonomous_sourcing_runs: {
+        Row: {
+          companies_discovered: number
+          companies_qualified: number
+          completed_at: string | null
+          created_at: string
+          drafts_created: number
+          error_summary: string | null
+          id: string
+          run_date: string
+          started_at: string
+          status: string
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          companies_discovered?: number
+          companies_qualified?: number
+          completed_at?: string | null
+          created_at?: string
+          drafts_created?: number
+          error_summary?: string | null
+          id?: string
+          run_date: string
+          started_at?: string
+          status?: string
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          companies_discovered?: number
+          companies_qualified?: number
+          completed_at?: string | null
+          created_at?: string
+          drafts_created?: number
+          error_summary?: string | null
+          id?: string
+          run_date?: string
+          started_at?: string
+          status?: string
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      autonomous_outreach_drafts: {
+        Row: {
+          approved_at: string | null
+          body: string
+          company_id: string
+          contact_id: string
+          created_at: string
+          evidence: Json
+          id: string
+          last_error: string | null
+          recipient_email: string
+          resend_id: string | null
+          run_id: string
+          sent_at: string | null
+          status: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          body: string
+          company_id: string
+          contact_id: string
+          created_at?: string
+          evidence?: Json
+          id?: string
+          last_error?: string | null
+          recipient_email: string
+          resend_id?: string | null
+          run_id: string
+          sent_at?: string | null
+          status?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          body?: string
+          company_id?: string
+          contact_id?: string
+          created_at?: string
+          evidence?: Json
+          id?: string
+          last_error?: string | null
+          recipient_email?: string
+          resend_id?: string | null
+          run_id?: string
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       scouted_companies: {
         Row: {
           created_at: string

@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as DraftsRouteImport } from './routes/drafts'
 import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as ThreadIdRouteImport } from './routes/$threadId'
 import { Route as IndexRouteImport } from './routes/index'
@@ -17,8 +18,14 @@ import { Route as ApiEmailStatusRouteImport } from './routes/api/email-status'
 import { Route as ApiEmailEventsRouteImport } from './routes/api/email-events'
 import { Route as ApiContactsRouteImport } from './routes/api/contacts'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiAutonomousRouteImport } from './routes/api/autonomous'
 import { Route as ApiPublicResendWebhookRouteImport } from './routes/api/public/resend-webhook'
 
+const DraftsRoute = DraftsRouteImport.update({
+  id: '/drafts',
+  path: '/drafts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactsRoute = ContactsRouteImport.update({
   id: '/contacts',
   path: '/contacts',
@@ -59,6 +66,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAutonomousRoute = ApiAutonomousRouteImport.update({
+  id: '/api/autonomous',
+  path: '/api/autonomous',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicResendWebhookRoute = ApiPublicResendWebhookRouteImport.update({
   id: '/api/public/resend-webhook',
   path: '/api/public/resend-webhook',
@@ -69,6 +81,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$threadId': typeof ThreadIdRoute
   '/contacts': typeof ContactsRoute
+  '/drafts': typeof DraftsRoute
+  '/api/autonomous': typeof ApiAutonomousRoute
   '/api/chat': typeof ApiChatRoute
   '/api/contacts': typeof ApiContactsRoute
   '/api/email-events': typeof ApiEmailEventsRoute
@@ -80,6 +94,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$threadId': typeof ThreadIdRoute
   '/contacts': typeof ContactsRoute
+  '/drafts': typeof DraftsRoute
+  '/api/autonomous': typeof ApiAutonomousRoute
   '/api/chat': typeof ApiChatRoute
   '/api/contacts': typeof ApiContactsRoute
   '/api/email-events': typeof ApiEmailEventsRoute
@@ -92,6 +108,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$threadId': typeof ThreadIdRoute
   '/contacts': typeof ContactsRoute
+  '/drafts': typeof DraftsRoute
+  '/api/autonomous': typeof ApiAutonomousRoute
   '/api/chat': typeof ApiChatRoute
   '/api/contacts': typeof ApiContactsRoute
   '/api/email-events': typeof ApiEmailEventsRoute
@@ -105,6 +123,8 @@ export interface FileRouteTypes {
     | '/'
     | '/$threadId'
     | '/contacts'
+    | '/drafts'
+    | '/api/autonomous'
     | '/api/chat'
     | '/api/contacts'
     | '/api/email-events'
@@ -116,6 +136,8 @@ export interface FileRouteTypes {
     | '/'
     | '/$threadId'
     | '/contacts'
+    | '/drafts'
+    | '/api/autonomous'
     | '/api/chat'
     | '/api/contacts'
     | '/api/email-events'
@@ -127,6 +149,8 @@ export interface FileRouteTypes {
     | '/'
     | '/$threadId'
     | '/contacts'
+    | '/drafts'
+    | '/api/autonomous'
     | '/api/chat'
     | '/api/contacts'
     | '/api/email-events'
@@ -139,6 +163,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ThreadIdRoute: typeof ThreadIdRoute
   ContactsRoute: typeof ContactsRoute
+  DraftsRoute: typeof DraftsRoute
+  ApiAutonomousRoute: typeof ApiAutonomousRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiContactsRoute: typeof ApiContactsRoute
   ApiEmailEventsRoute: typeof ApiEmailEventsRoute
@@ -149,6 +175,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/drafts': {
+      id: '/drafts'
+      path: '/drafts'
+      fullPath: '/drafts'
+      preLoaderRoute: typeof DraftsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contacts': {
       id: '/contacts'
       path: '/contacts'
@@ -205,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/autonomous': {
+      id: '/api/autonomous'
+      path: '/api/autonomous'
+      fullPath: '/api/autonomous'
+      preLoaderRoute: typeof ApiAutonomousRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/resend-webhook': {
       id: '/api/public/resend-webhook'
       path: '/api/public/resend-webhook'
@@ -219,6 +259,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ThreadIdRoute: ThreadIdRoute,
   ContactsRoute: ContactsRoute,
+  DraftsRoute: DraftsRoute,
+  ApiAutonomousRoute: ApiAutonomousRoute,
   ApiChatRoute: ApiChatRoute,
   ApiContactsRoute: ApiContactsRoute,
   ApiEmailEventsRoute: ApiEmailEventsRoute,

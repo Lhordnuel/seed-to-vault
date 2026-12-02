@@ -3,6 +3,12 @@
   "name": "seed-to-vault",
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
+  "triggers": {
+    "crons": ["*/15 * * * *"],
+  },
+  "vars": {
+    "SOURCING_TIME_ZONE": "America/Los_Angeles",
+  },
   "main": ".output/server/index.mjs",
   "secrets": {
     "required": ["RESEND_API_KEY", "MODEL_API_KEY"],
