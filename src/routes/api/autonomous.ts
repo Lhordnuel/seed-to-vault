@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { hasValidAccessSession } from "@/lib/access-session.server";
 import { isContactOptedOut } from "@/lib/sourced-records.server";
-import { isGenericEmail } from "@/lib/email-policy";
+import { hasFreeOfferLanguage, isGenericEmail } from "@/lib/email-policy";
 import { sendResendEmail } from "@/lib/resend.server";
 import { recordEvent } from "@/lib/email-events.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -176,6 +176,9 @@ export const Route = createFileRoute("/api/autonomous")({
         try {
           if (isGenericEmail(draft.recipient_email)) {
             throw new Error("Sending to a generic or role-based inbox is not allowed.");
+          }
+          if (hasFreeOfferLanguage(`${draft.subject}\n${draft.body}`)) {
+            throw new Error("Hiring outreach must not include free offers.");
           }
           const { data: contact, error: contactError } = await supabaseAdmin
             .from("sourced_contacts")

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Check, Clock3, Mail, RefreshCw, Send, X } from "lucide-react";
 import { ThreadSidebar } from "@/components/thread-sidebar";
+import { WorkspaceMobileNav } from "@/components/workspace-mobile-nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -126,35 +127,38 @@ function DraftsPage() {
   );
 
   return (
-    <div className="flex h-screen min-h-[560px] w-screen overflow-hidden bg-muted/30">
-      <div className="hidden md:block">
+    <div className="flex h-[100dvh] min-h-0 w-full overflow-hidden bg-muted/30">
+      <div className="hidden shrink-0 md:block">
         <ThreadSidebar />
       </div>
-      <main className="min-w-0 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-6xl px-5 py-8 md:px-10 md:py-12">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+      <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
+        <WorkspaceMobileNav />
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-10 lg:py-12">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <Link
-                to="/"
-                className="mb-2 inline-block text-sm font-medium text-primary hover:underline md:hidden"
-              >
-                Back to scouting
-              </Link>
               <p className="text-sm font-medium text-muted-foreground">Workspace / Automation</p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight">Outreach drafts</h1>
-              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                Morning sourcing results and saved drafts sync through Supabase. Nothing is sent
-                until you review and approve it here.
+              <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Outreach drafts
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+                Each note is written from research, not a template or free-offer pitch. Review the
+                evidence, edit the wording, and approve each email yourself. Nothing sends
+                automatically.
               </p>
             </div>
-            <Button variant="outline" onClick={() => void load()} disabled={loading}>
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => void load()}
+              disabled={loading}
+            >
               <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
           </div>
 
           <section className="mt-8 rounded-xl border bg-card shadow-sm">
-            <div className="flex items-center justify-between border-b px-5 py-4">
+            <div className="flex items-center justify-between border-b px-4 py-4 sm:px-5">
               <div>
                 <h2 className="font-semibold">Recent morning runs</h2>
                 <p className="mt-1 text-xs text-muted-foreground">Daily at 9:00 AM {timeZone}</p>
@@ -166,7 +170,7 @@ function DraftsPage() {
                 {runs.map((run) => (
                   <div
                     key={run.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5"
                   >
                     <div>
                       <p className="font-medium">
@@ -189,7 +193,7 @@ function DraftsPage() {
                 ))}
               </div>
             ) : (
-              <p className="px-5 py-8 text-sm text-muted-foreground">
+              <p className="px-4 py-8 text-sm leading-6 text-muted-foreground sm:px-5">
                 {loading
                   ? "Loading recent runs…"
                   : "No scheduled runs yet. Results will appear after the next morning run."}
@@ -217,11 +221,11 @@ function DraftsPage() {
             ) : null}
 
             {loading ? (
-              <div className="rounded-xl border bg-card px-5 py-12 text-center text-sm text-muted-foreground">
+              <div className="rounded-xl border bg-card px-4 py-12 text-center text-sm text-muted-foreground sm:px-5">
                 Loading saved drafts…
               </div>
             ) : drafts.length === 0 ? (
-              <div className="rounded-xl border bg-card px-5 py-12 text-center">
+              <div className="rounded-xl border bg-card px-4 py-12 text-center sm:px-5">
                 <Mail className="mx-auto h-8 w-8 text-muted-foreground/50" />
                 <h3 className="mt-3 font-medium">No drafts yet</h3>
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -246,8 +250,8 @@ function DraftsPage() {
             )}
           </section>
           <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-            Drafts are generated from public sources and should be checked for accuracy and
-            appropriate contact before sending.
+            Drafts use public research. Confirm the facts and recipient are appropriate before
+            sending.
           </p>
         </div>
       </main>
@@ -276,16 +280,19 @@ function DraftCard({
 
   return (
     <article className="overflow-hidden rounded-xl border bg-card shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4">
-        <div>
-          <h3 className="font-semibold">{draft.contact?.full_name ?? "Unknown contact"}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+      <div className="flex flex-col justify-between gap-3 border-b px-4 py-4 sm:flex-row sm:items-start sm:px-5">
+        <div className="min-w-0">
+          <h3 className="break-words font-semibold">
+            {draft.contact?.full_name ?? "Unknown contact"}
+          </h3>
+          <p className="mt-1 break-words text-sm text-muted-foreground">
             {draft.contact?.title ? `${draft.contact.title} · ` : ""}
-            {draft.company?.name ?? "Unknown company"} · {draft.recipient_email}
+            {draft.company?.name ?? "Unknown company"}
           </p>
+          <p className="mt-1 break-all text-sm text-muted-foreground">{draft.recipient_email}</p>
           {draft.company?.domain ? (
             <a
-              className="mt-1 inline-block text-xs text-primary hover:underline"
+              className="mt-1 inline-block break-all text-xs text-primary hover:underline"
               href={`https://${draft.company.domain}`}
               target="_blank"
               rel="noreferrer"
@@ -294,12 +301,12 @@ function DraftCard({
             </a>
           ) : null}
         </div>
-        <span className="rounded-full border px-2.5 py-1 text-xs capitalize">
+        <span className="w-fit shrink-0 rounded-full border px-2.5 py-1 text-xs capitalize">
           {draft.status.replace("_", " ")}
         </span>
       </div>
 
-      <div className="space-y-4 px-5 py-5">
+      <div className="space-y-4 px-4 py-4 sm:px-5 sm:py-5">
         {draft.last_error ? (
           <p className="rounded-md bg-destructive/5 px-3 py-2 text-sm text-destructive">
             {draft.last_error}
@@ -310,7 +317,7 @@ function DraftCard({
           <Input
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
-            maxLength={200}
+            maxLength={60}
             disabled={!editable || busy}
           />
         </label>
@@ -319,8 +326,9 @@ function DraftCard({
           <Textarea
             value={body}
             onChange={(event) => setBody(event.target.value)}
-            rows={9}
+            rows={8}
             maxLength={10000}
+            className="min-h-48 resize-y text-sm leading-6"
             disabled={!editable || busy}
           />
         </label>
@@ -336,7 +344,7 @@ function DraftCard({
                     href={item.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-primary underline underline-offset-2"
+                    className="break-words text-primary underline underline-offset-2"
                   >
                     {item.source}: {item.summary}
                   </a>
@@ -345,11 +353,12 @@ function DraftCard({
             </ul>
           </div>
         ) : null}
-        <div className="flex flex-wrap gap-2 border-t pt-4">
+        <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:flex-wrap">
           {editable ? (
             <>
               <Button
                 variant="outline"
+                className="w-full sm:w-auto"
                 disabled={busy || !changed}
                 onClick={() => void onAction(draft, "edit", { subject, body })}
               >
@@ -357,6 +366,7 @@ function DraftCard({
                 {busy ? "Saving…" : "Save edits"}
               </Button>
               <Button
+                className="w-full sm:w-auto"
                 disabled={
                   busy ||
                   changed ||
@@ -370,6 +380,7 @@ function DraftCard({
               </Button>
               <Button
                 variant="ghost"
+                className="w-full sm:w-auto"
                 disabled={busy}
                 onClick={() => void onAction(draft, "reject")}
               >
@@ -379,6 +390,7 @@ function DraftCard({
             </>
           ) : draft.status === "send_failed" ? (
             <Button
+              className="w-full sm:w-auto"
               disabled={
                 busy || draft.contact?.do_not_contact || draft.contact?.email_status !== "valid"
               }
@@ -389,7 +401,7 @@ function DraftCard({
             </Button>
           ) : null}
           {draft.contact?.linkedin_url ? (
-            <Button asChild variant="ghost">
+            <Button asChild variant="ghost" className="w-full sm:w-auto">
               <a href={draft.contact.linkedin_url} target="_blank" rel="noreferrer">
                 Contact profile
               </a>
