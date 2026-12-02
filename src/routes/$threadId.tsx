@@ -39,32 +39,30 @@ function ThreadPage() {
   }, [threadId]);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background">
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-background">
       {/* Desktop sidebar */}
-      <div className="hidden md:block">
+      <div className="hidden shrink-0 md:block">
         <ThreadSidebar />
       </div>
 
       {/* Mobile sidebar drawer */}
       {sidebarOpen ? (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog">
-          <div
-            className="absolute inset-0 bg-black/40"
-            onClick={() => setSidebarOpen(false)}
-          />
+        <div
+          className="fixed inset-0 z-50 md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Workspace navigation"
+        >
+          <div className="absolute inset-0 bg-black/40" onClick={() => setSidebarOpen(false)} />
           <div className="absolute left-0 top-0 h-full w-[85%] max-w-xs bg-background shadow-xl">
             <ThreadSidebar />
           </div>
         </div>
       ) : null}
 
-      <main className="flex-1 min-w-0">
+      <main className="min-h-0 min-w-0 flex-1">
         {hydrated && thread ? (
-          <ChatWindow
-            key={thread.id}
-            thread={thread}
-            onOpenSidebar={() => setSidebarOpen(true)}
-          />
+          <ChatWindow key={thread.id} thread={thread} onOpenSidebar={() => setSidebarOpen(true)} />
         ) : null}
       </main>
     </div>

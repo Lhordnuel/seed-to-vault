@@ -38,3 +38,9 @@ export function isGenericEmail(email: string): boolean {
     )
   );
 }
+
+export function hasFreeOfferLanguage(copy: string): boolean {
+  return /\bfree\b|\bcomplimentary\b|\bno[- ]cost\b|\bwithout charge\b|\bat no charge\b/i.test(
+    copy,
+  );
+}

@@ -43,7 +43,7 @@ export function ThreadSidebar() {
   };
 
   return (
-    <aside className="flex h-full w-72 flex-col border-r border-white/10 bg-[#0f172a] text-slate-100 shadow-[inset_-1px_0_0_rgba(255,255,255,0.04)]">
+    <aside className="flex h-full w-72 max-w-full flex-col border-r border-white/10 bg-[#0f172a] text-slate-100 shadow-[inset_-1px_0_0_rgba(255,255,255,0.04)]">
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-4">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-indigo-500 to-sky-400 shadow-lg shadow-violet-500/25">
           <img src={logo} alt="Recruiter Scout" width={22} height={22} className="rounded-md" />
