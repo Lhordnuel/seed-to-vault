@@ -10,6 +10,7 @@ import { getMetaAIModel } from "@/lib/meta-ai.server";
 import { isContactOptedOut, saveSourcedContacts } from "@/lib/sourced-records.server";
 import { rankScoutingCompanies, type ScoutingCompanyInput } from "@/lib/scouting-rank";
 import { getLocalDateTime } from "@/lib/sourcing-clock";
+import { getMissingSourcingConfiguration } from "@/lib/sourcing-prerequisites";
 
 const COMPANY_LIMIT = 8;
 const MAX_EMAIL_VERIFICATIONS = 3;
@@ -514,6 +515,16 @@ export async function runMorningSourcing(scheduledTime: number) {
     return { skipped: true, reason: "Outside the configured 9 AM schedule." };
   }
 
+  const missingConfiguration = getMissingSourcingConfiguration(process.env);
+  const missingDatabaseConfiguration = missingConfiguration.filter((name) =>
+    ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"].includes(name),
+  );
+  if (missingDatabaseConfiguration.length) {
+    throw new Error(
+      `Cannot record the scheduled sourcing run; missing ${missingDatabaseConfiguration.join(", ")}.`,
+    );
+  }
+
   const { data: run, error: runError } = await supabaseAdmin
     .from("autonomous_sourcing_runs")
     .insert({ run_date: date, timezone, status: "running" })
@@ -533,6 +544,12 @@ export async function runMorningSourcing(scheduledTime: number) {
   let emailVerifications = 0;
 
   try {
+    if (missingConfiguration.length) {
+      throw new Error(
+        `Scheduled sourcing configuration is incomplete: ${missingConfiguration.join("; ")}.`,
+      );
+    }
+
     const candidates = await discoverCandidates();
     discovered = candidates.length;
     for (const candidate of candidates) {

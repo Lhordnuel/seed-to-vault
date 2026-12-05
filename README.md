@@ -50,6 +50,12 @@ For Cloudflare Workers Builds, use `npm run build` as the build command and `npx
 Set server-side credentials in your local environment or deployment environment. Never commit API keys or passwords.
 Copy `.env.example` to `.env` and fill in the values from the Supabase project you own. The server role key must remain server-side; never add it to a `VITE_` variable or browser code.
 Chat and email-sourcing use Meta Model API (`muse-spark-1.3`). Set `MODEL_API_KEY` as an encrypted Cloudflare Worker secret with `npx wrangler secret put MODEL_API_KEY`; do not add it under `vars` in `wrangler.jsonc`.
+The scheduled sourcing Worker also requires `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and
+`FIRECRAWL_API_KEY`; configure each as an encrypted Worker secret using `npx wrangler secret put
+SUPABASE_URL`, `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY`, and
+`npx wrangler secret put FIRECRAWL_API_KEY`. It additionally needs either `APOLLO_API_KEY` or
+`LUSHA_API_KEY`, and at least one verifier key (`REOON_API_KEY`, `ZEROBOUNCE_API_KEY`, or
+`HUNTER_API_KEY`).
 Email sending is enabled through Resend after the user reviews a draft and explicitly approves sending in a separate message. Store `RESEND_API_KEY` as an encrypted Cloudflare Worker secret with `npx wrangler secret put RESEND_API_KEY`; do not add it under `vars` in `wrangler.jsonc`. Delivery status checks also use Resend.
 Email verification is optional. Configure `REOON_API_KEY`, `ZEROBOUNCE_API_KEY`, or reuse `HUNTER_API_KEY` as encrypted Worker secrets with `npx wrangler secret put REOON_API_KEY` and `npx wrangler secret put ZEROBOUNCE_API_KEY`; do not add provider keys under `vars`.
 

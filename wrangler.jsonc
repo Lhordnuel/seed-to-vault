@@ -11,7 +11,13 @@
   },
   "main": ".output/server/index.mjs",
   "secrets": {
-    "required": ["RESEND_API_KEY", "MODEL_API_KEY"],
+    "required": [
+      "RESEND_API_KEY",
+      "MODEL_API_KEY",
+      "SUPABASE_URL",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "FIRECRAWL_API_KEY",
+    ],
   },
   "assets": {
     "binding": "ASSETS",
