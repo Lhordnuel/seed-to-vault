@@ -71,9 +71,14 @@ export default {
     context: { waitUntil(promise: Promise<unknown>): void },
   ) {
     context.waitUntil(
-      runMorningSourcing(controller.scheduledTime).then((result) => {
-        console.info("[autonomous-sourcing] scheduled run finished", result);
-      }),
+      runMorningSourcing(controller.scheduledTime)
+        .then((result) => {
+          console.info("[autonomous-sourcing] scheduled run finished", result);
+        })
+        .catch((error: unknown) => {
+          console.error("[autonomous-sourcing] scheduled run failed", error);
+          throw error;
+        }),
     );
   },
 };
